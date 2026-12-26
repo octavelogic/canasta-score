@@ -111,62 +111,28 @@
     .score-card.t1 { border-top: 5px solid var(--team1); }
     .score-card.t2 { border-top: 5px solid var(--team2); }
 
-    .name-field {
-      display: block;
-      margin: 0 0 6px;
-    }
-
-    .edit-hint {
-      display: block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .name-row {
-      display: flex;
-      align-items: stretch;
-      gap: 4px;
-    }
-
     .name-input {
-      flex: 1 1 auto;
+      display: block;
       width: 100%;
-      min-width: 0;
-      border: 2px solid var(--line);
-      background: #fff;
+      border: 0;
+      border-bottom: 1.5px dotted rgba(28, 25, 23, 0.4);
+      background: transparent;
       text-align: center;
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 1.05rem;
+      font-weight: 800;
       color: var(--ink);
-      padding: 8px 6px;
-      min-height: var(--tap);
-      border-radius: 10px;
+      padding: 8px 4px 6px;
+      margin: 0 0 4px;
+      min-height: 44px;
+      border-radius: 0;
+      cursor: text;
     }
 
     .name-input:focus {
-      outline: 2px solid var(--gold);
-      border-color: var(--gold);
-      background: #fff;
+      outline: none;
+      border-bottom-color: var(--gold);
+      background: transparent;
     }
-
-    .name-edit-btn {
-      flex: 0 0 44px;
-      min-height: var(--tap);
-      border: 2px solid var(--line);
-      border-radius: 10px;
-      background: #fff;
-      color: var(--ink);
-      font-size: 1.15rem;
-      line-height: 1;
-      padding: 0;
-    }
-
-    .t1 .name-edit-btn { color: var(--team1); }
-    .t2 .name-edit-btn { color: var(--team2); }
 
     .total {
       font-size: clamp(1.8rem, 9vw, 2.6rem);
@@ -289,9 +255,20 @@
       padding: 8px 6px;
     }
 
-    input.num:focus, button:focus, .check-row:focus-within, .name-edit-btn:focus {
+    input.num:focus, button:focus, .check-row:focus-within {
       outline: 2px solid var(--gold);
       outline-offset: 1px;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
     }
 
     .round-total {
@@ -496,32 +473,12 @@
 
     <section class="scores" aria-label="Cumulative scores">
       <div class="score-card t1">
-        <label class="name-field" for="team1Name">
-          <span class="edit-hint">Edit name</span>
-          <span class="name-row">
-            <input id="team1Name" class="name-input" maxlength="24" aria-label="Team 1 name" value="Team 1" autocomplete="off" enterkeyhint="done">
-            <button type="button" class="name-edit-btn" data-focus="team1Name" aria-label="Edit Team 1 name">
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-                <path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.04a1 1 0 0 0 0-1.41l-2.51-2.51a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 2-1.66z"/>
-              </svg>
-            </button>
-          </span>
-        </label>
+        <input id="team1Name" class="name-input" maxlength="24" aria-label="Team 1 name, tap to edit" value="Team 1" autocomplete="off" enterkeyhint="done">
         <div id="team1Total" class="total">0</div>
         <div id="team1Preview" class="preview"></div>
       </div>
       <div class="score-card t2">
-        <label class="name-field" for="team2Name">
-          <span class="edit-hint">Edit name</span>
-          <span class="name-row">
-            <input id="team2Name" class="name-input" maxlength="24" aria-label="Team 2 name" value="Team 2" autocomplete="off" enterkeyhint="done">
-            <button type="button" class="name-edit-btn" data-focus="team2Name" aria-label="Edit Team 2 name">
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-                <path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.04a1 1 0 0 0 0-1.41l-2.51-2.51a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 2-1.66z"/>
-              </svg>
-            </button>
-          </span>
-        </label>
+        <input id="team2Name" class="name-input" maxlength="24" aria-label="Team 2 name, tap to edit" value="Team 2" autocomplete="off" enterkeyhint="done">
         <div id="team2Total" class="total">0</div>
         <div id="team2Preview" class="preview"></div>
       </div>
@@ -572,7 +529,7 @@
     </div>
     <div class="field">
       <label>Count</label>
-      <input class="num" data-field="count" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Count, type a minus for negative points">
+      <input class="num" data-field="count" type="number" step="1" enterkeyhint="done" autocomplete="off" aria-label="Count, whole number, minus allowed">
     </div>
     <label class="check-row">
       <input type="checkbox" data-field="wentOut">
@@ -735,14 +692,11 @@
           inputs[i].addEventListener("input", function () { onEntryChange(root); });
           inputs[i].addEventListener("change", function () { onEntryChange(root); });
         }
-        var nums = root.querySelectorAll("input.num");
-        for (var j = 0; j < nums.length; j++) {
-          nums[j].addEventListener("input", function (ev) {
-            var allowMinus = ev.target.getAttribute("data-field") === "count" || ev.target.getAttribute("data-field") === "bonus";
-            var cleaned = sanitizeNumericInput(ev.target.value, allowMinus);
-            if (ev.target.value !== cleaned) ev.target.value = cleaned;
-          });
-        }
+        var bonus = root.querySelector('[data-field="bonus"]');
+        bonus.addEventListener("input", function (ev) {
+          var cleaned = sanitizeNumericInput(ev.target.value, true);
+          if (ev.target.value !== cleaned) ev.target.value = cleaned;
+        });
       }
 
       function updateRoundTotal(root) {
@@ -1031,15 +985,6 @@
         saveState();
         renderScores();
       });
-      var nameButtons = document.querySelectorAll(".name-edit-btn");
-      for (var n = 0; n < nameButtons.length; n++) {
-        nameButtons[n].addEventListener("click", function (ev) {
-          var id = ev.currentTarget.getAttribute("data-focus");
-          var input = document.getElementById(id);
-          input.focus();
-          input.select();
-        });
-      }
 
       renderAll();
     })();
