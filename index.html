@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1b4332">
+  <title>Canasta Score</title>
+  <style>
+    :root {
+      --felt: #1b4332;
+      --felt-deep: #12281e;
+      --cream: #f6f1e7;
+      --card: #fffdf8;
+      --ink: #1c1917;
+      --muted: #5c564e;
+      --line: #d9d0c1;
+      --team1: #1d4e89;
+      --team1-soft: #e8f0fa;
+      --team2: #9b2226;
+      --team2-soft: #fdecee;
+      --gold: #c9a227;
+      --danger: #9b2226;
+      --ok: #2d6a4f;
+      --tap: 48px;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(18, 40, 30, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--felt);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.35;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100dvh;
+      padding: max(12px, env(safe-area-inset-top)) 10px max(20px, env(safe-area-inset-bottom));
+    }
+
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    header.top {
+      color: var(--cream);
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    header.top h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    header.top p {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      opacity: 0.85;
+    }
+
+    .banner {
+      display: none;
+      background: var(--gold);
+      color: var(--felt-deep);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      box-shadow: var(--shadow);
+    }
+
+    .banner.show { display: block; }
+
+    .banner .sub {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .scores {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .score-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 10px 8px 12px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .score-card.t1 { border-top: 5px solid var(--team1); }
+    .score-card.t2 { border-top: 5px solid var(--team2); }
+
+    .name-input {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      padding: 8px 4px;
+      min-height: var(--tap);
+      border-radius: 8px;
+    }
+
+    .name-input:focus {
+      outline: 2px solid var(--gold);
+      background: #fff;
+    }
+
+    .total {
+      font-size: clamp(1.8rem, 9vw, 2.6rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .t1 .total { color: var(--team1); }
+    .t2 .total { color: var(--team2); }
+
+    .preview {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+      min-height: 1.2em;
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 12px 10px 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 10px;
+    }
+
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      text-align: center;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .team-col {
+      min-width: 0;
+      border-radius: 12px;
+      padding: 8px 6px 10px;
+    }
+
+    .team-col.t1 { background: var(--team1-soft); }
+    .team-col.t2 { background: var(--team2-soft); }
+
+    .col-title {
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+      margin: 0 0 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .t1 .col-title { color: var(--team1); }
+    .t2 .col-title { color: var(--team2); }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: var(--tap);
+      padding: 4px 6px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .check-row input {
+      width: 26px;
+      height: 26px;
+      margin: 0;
+      flex: 0 0 auto;
+      accent-color: var(--felt);
+    }
+
+    .check-row span {
+      font-size: 0.92rem;
+      font-weight: 650;
+    }
+
+    .field {
+      margin-bottom: 8px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 0 0 4px 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .num-row {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .sign-btn {
+      flex: 0 0 48px;
+      min-height: var(--tap);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .sign-btn.neg {
+      background: #3d2b1f;
+      color: #fff;
+      border-color: #3d2b1f;
+    }
+
+    input.num {
+      width: 100%;
+      min-width: 0;
+      min-height: var(--tap);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      padding: 8px 6px;
+    }
+
+    input.num:focus, .sign-btn:focus, button:focus, .check-row:focus-within {
+      outline: 2px solid var(--gold);
+      outline-offset: 1px;
+    }
+
+    .round-total {
+      text-align: center;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+      font-size: 1.05rem;
+    }
+
+    .actions {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button.primary, button.secondary, button.ghost, button.danger {
+      min-height: 52px;
+      border-radius: 12px;
+      border: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      padding: 10px 14px;
+    }
+
+    button.primary {
+      background: var(--gold);
+      color: var(--felt-deep);
+    }
+
+    button.secondary {
+      background: var(--felt);
+      color: var(--cream);
+    }
+
+    button.ghost {
+      background: #efe8da;
+      color: var(--ink);
+    }
+
+    button.danger {
+      background: #fff;
+      color: var(--danger);
+      border: 2px solid var(--danger);
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .history-empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 8px 4px 4px;
+    }
+
+    .round {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 8px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+
+    .round-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .round-head strong { font-size: 1rem; }
+
+    .round-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .round-actions button {
+      min-height: 40px;
+      min-width: 64px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #f7f3ea;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .hist-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+
+    .hist-team h3 {
+      margin: 0 0 4px;
+      font-size: 0.88rem;
+    }
+
+    .hist-team.t1 h3 { color: var(--team1); }
+    .hist-team.t2 h3 { color: var(--team2); }
+
+    .hist-team dl {
+      margin: 0;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 2px 8px;
+    }
+
+    .hist-team dt { color: var(--muted); }
+    .hist-team dd {
+      margin: 0;
+      text-align: right;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hist-sum {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--line);
+      display: flex;
+      justify-content: space-between;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .edit-box {
+      display: none;
+      margin-top: 8px;
+    }
+
+    .round.editing .edit-box { display: block; }
+    .round.editing .hist-view { display: none; }
+
+    .edit-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    footer.note {
+      color: rgba(246, 241, 231, 0.75);
+      text-align: center;
+      font-size: 0.8rem;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <h1>Canasta Score</h1>
+      <p>First to 5,000</p>
+    </header>
+
+    <div id="winnerBanner" class="banner" role="status" aria-live="polite"></div>
+
+    <section class="scores" aria-label="Cumulative scores">
+      <div class="score-card t1">
+        <input id="team1Name" class="name-input" maxlength="24" aria-label="Team 1 name" value="Team 1">
+        <div id="team1Total" class="total">0</div>
+        <div id="team1Preview" class="preview"></div>
+      </div>
+      <div class="score-card t2">
+        <input id="team2Name" class="name-input" maxlength="24" aria-label="Team 2 name" value="Team 2">
+        <div id="team2Total" class="total">0</div>
+        <div id="team2Preview" class="preview"></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="entryHeading">
+      <h2 id="entryHeading">This round</h2>
+      <div class="cols">
+        <div class="team-col t1" id="entryTeam1"></div>
+        <div class="team-col t2" id="entryTeam2"></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="addRoundBtn">Add round</button>
+        <button type="button" class="danger" id="newGameBtn">New Game</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="historyHeading">
+      <h2 id="historyHeading">Round history</h2>
+      <div id="history"></div>
+    </section>
+
+    <footer class="note">Saved on this phone. No account needed.</footer>
+  </div>
+
+  <template id="teamEntryTpl">
+    <p class="col-title"></p>
+    <label class="check-row">
+      <input type="checkbox" data-field="cardCount">
+      <span>Card count (+100)</span>
+    </label>
+    <div class="field">
+      <label>Bonus</label>
+      <input class="num" data-field="bonus" inputmode="numeric" pattern="-?[0-9]*" enterkeyhint="next" autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+    <div class="field">
+      <label>Count</label>
+      <div class="num-row">
+        <button type="button" class="sign-btn" data-sign="count" aria-label="Toggle minus for count">±</button>
+        <input class="num" data-field="count" inputmode="text" pattern="-?[0-9]*" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false">
+      </div>
+    </div>
+    <label class="check-row">
+      <input type="checkbox" data-field="wentOut">
+      <span>Went out (+100)</span>
+    </label>
+    <div class="round-total">Round: 0</div>
+  </template>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "canasta-score-v1";
+      var WIN_SCORE = 5000;
+
+      var state = loadState();
+      var editingIndex = null;
+
+      var els = {
+        team1Name: document.getElementById("team1Name"),
+        team2Name: document.getElementById("team2Name"),
+        team1Total: document.getElementById("team1Total"),
+        team2Total: document.getElementById("team2Total"),
+        team1Preview: document.getElementById("team1Preview"),
+        team2Preview: document.getElementById("team2Preview"),
+        entryTeam1: document.getElementById("entryTeam1"),
+        entryTeam2: document.getElementById("entryTeam2"),
+        addRoundBtn: document.getElementById("addRoundBtn"),
+        newGameBtn: document.getElementById("newGameBtn"),
+        history: document.getElementById("history"),
+        winnerBanner: document.getElementById("winnerBanner"),
+        tpl: document.getElementById("teamEntryTpl")
+      };
+
+      function defaultState() {
+        return {
+          team1Name: "Team 1",
+          team2Name: "Team 2",
+          rounds: []
+        };
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          var parsed = JSON.parse(raw);
+          return normalizeState(parsed);
+        } catch (err) {
+          return defaultState();
+        }
+      }
+
+      function normalizeState(parsed) {
+        var next = defaultState();
+        if (!parsed || typeof parsed !== "object") return next;
+        if (typeof parsed.team1Name === "string" && parsed.team1Name.trim()) {
+          next.team1Name = parsed.team1Name.trim().slice(0, 24);
+        }
+        if (typeof parsed.team2Name === "string" && parsed.team2Name.trim()) {
+          next.team2Name = parsed.team2Name.trim().slice(0, 24);
+        }
+        if (Array.isArray(parsed.rounds)) {
+          next.rounds = parsed.rounds.map(normalizeRound).filter(Boolean);
+        }
+        return next;
+      }
+
+      function normalizeRound(round) {
+        if (!round || typeof round !== "object") return null;
+        return {
+          team1: normalizeEntry(round.team1),
+          team2: normalizeEntry(round.team2)
+        };
+      }
+
+      function normalizeEntry(entry) {
+        entry = entry || {};
+        return {
+          cardCount: !!entry.cardCount,
+          bonus: toWhole(entry.bonus),
+          count: toWhole(entry.count),
+          wentOut: !!entry.wentOut
+        };
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function toWhole(value) {
+        if (typeof value === "number" && isFinite(value)) return Math.trunc(value);
+        return parseWhole(value);
+      }
+
+      function parseWhole(raw) {
+        var s = String(raw == null ? "" : raw).trim();
+        if (s === "" || s === "-" || s === "+") return 0;
+        if (!/^[+-]?\d+$/.test(s)) return 0;
+        var n = parseInt(s, 10);
+        return isNaN(n) ? 0 : n;
+      }
+
+      function sanitizeNumericInput(value, allowMinus) {
+        var s = String(value == null ? "" : value);
+        var minus = allowMinus && s.charAt(0) === "-";
+        var digits = s.replace(/[^\d]/g, "");
+        if (minus && digits === "") return "-";
+        if (minus) return "-" + digits.replace(/^0+(?=\d)/, "");
+        return digits.replace(/^0+(?=\d)/, "");
+      }
+
+      function roundTotal(entry) {
+        return (entry.cardCount ? 100 : 0) + entry.bonus + entry.count + (entry.wentOut ? 100 : 0);
+      }
+
+      function committedTotals() {
+        var t1 = 0;
+        var t2 = 0;
+        for (var i = 0; i < state.rounds.length; i++) {
+          t1 += roundTotal(state.rounds[i].team1);
+          t2 += roundTotal(state.rounds[i].team2);
+        }
+        return { team1: t1, team2: t2 };
+      }
+
+      function readEntry(root) {
+        return {
+          cardCount: root.querySelector('[data-field="cardCount"]').checked,
+          bonus: parseWhole(root.querySelector('[data-field="bonus"]').value),
+          count: parseWhole(root.querySelector('[data-field="count"]').value),
+          wentOut: root.querySelector('[data-field="wentOut"]').checked
+        };
+      }
+
+      function writeEntry(root, entry) {
+        root.querySelector('[data-field="cardCount"]').checked = !!entry.cardCount;
+        root.querySelector('[data-field="bonus"]').value = entry.bonus ? String(entry.bonus) : "";
+        root.querySelector('[data-field="count"]').value = entry.count ? String(entry.count) : "";
+        root.querySelector('[data-field="wentOut"]').checked = !!entry.wentOut;
+        syncSignButton(root);
+        updateRoundTotal(root);
+      }
+
+      function clearEntry(root) {
+        writeEntry(root, { cardCount: false, bonus: 0, count: 0, wentOut: false });
+      }
+
+      function mountEntry(container) {
+        container.innerHTML = "";
+        container.appendChild(els.tpl.content.cloneNode(true));
+        bindEntry(container);
+      }
+
+      function bindEntry(root) {
+        var inputs = root.querySelectorAll("input");
+        for (var i = 0; i < inputs.length; i++) {
+          inputs[i].addEventListener("input", function () { onEntryChange(root); });
+          inputs[i].addEventListener("change", function () { onEntryChange(root); });
+        }
+        var sign = root.querySelector("[data-sign='count']");
+        sign.addEventListener("click", function () {
+          var field = root.querySelector('[data-field="count"]');
+          var current = field.value.trim();
+          if (current.charAt(0) === "-") {
+            field.value = current.slice(1);
+          } else if (current === "") {
+            field.value = "-";
+          } else {
+            field.value = "-" + current;
+          }
+          syncSignButton(root);
+          onEntryChange(root);
+          field.focus();
+        });
+        var nums = root.querySelectorAll("input.num");
+        for (var j = 0; j < nums.length; j++) {
+          nums[j].addEventListener("input", function (ev) {
+            var allowMinus = ev.target.getAttribute("data-field") === "count" || ev.target.getAttribute("data-field") === "bonus";
+            var cleaned = sanitizeNumericInput(ev.target.value, allowMinus);
+            if (ev.target.value !== cleaned) ev.target.value = cleaned;
+            syncSignButton(root);
+          });
+        }
+      }
+
+      function syncSignButton(root) {
+        var field = root.querySelector('[data-field="count"]');
+        var btn = root.querySelector("[data-sign='count']");
+        if (!field || !btn) return;
+        var neg = field.value.trim().charAt(0) === "-";
+        btn.classList.toggle("neg", neg);
+        btn.setAttribute("aria-pressed", neg ? "true" : "false");
+      }
+
+      function updateRoundTotal(root) {
+        var total = roundTotal(readEntry(root));
+        root.querySelector(".round-total").textContent = "Round: " + formatScore(total);
+      }
+
+      function onEntryChange(root) {
+        if (root) updateRoundTotal(root);
+        updateRoundTotal(els.entryTeam1);
+        updateRoundTotal(els.entryTeam2);
+        renderScores();
+      }
+
+      function formatScore(n) {
+        return n.toLocaleString("en-US");
+      }
+
+      function currentPreview() {
+        return {
+          team1: roundTotal(readEntry(els.entryTeam1)),
+          team2: roundTotal(readEntry(els.entryTeam2))
+        };
+      }
+
+      function winnerInfo(totals) {
+        var a = totals.team1;
+        var b = totals.team2;
+        if (a < WIN_SCORE && b < WIN_SCORE) return null;
+        if (a > b) return { type: "win", team: 1, name: state.team1Name, score: a, other: b };
+        if (b > a) return { type: "win", team: 2, name: state.team2Name, score: b, other: a };
+        return { type: "tie", score: a };
+      }
+
+      function renderScores() {
+        var committed = committedTotals();
+        var preview = currentPreview();
+        var live1 = committed.team1 + preview.team1;
+        var live2 = committed.team2 + preview.team2;
+        els.team1Total.textContent = formatScore(live1);
+        els.team2Total.textContent = formatScore(live2);
+        els.team1Preview.textContent = preview.team1 || preview.team2
+          ? "This round " + signed(preview.team1) + " · saved " + formatScore(committed.team1)
+          : "Saved " + formatScore(committed.team1);
+        els.team2Preview.textContent = preview.team1 || preview.team2
+          ? "This round " + signed(preview.team2) + " · saved " + formatScore(committed.team2)
+          : "Saved " + formatScore(committed.team2);
+        els.entryTeam1.querySelector(".col-title").textContent = state.team1Name;
+        els.entryTeam2.querySelector(".col-title").textContent = state.team2Name;
+      }
+
+      function signed(n) {
+        return (n > 0 ? "+" : "") + formatScore(n);
+      }
+
+      function renderBanner() {
+        var info = winnerInfo(committedTotals());
+        if (!info) {
+          els.winnerBanner.className = "banner";
+          els.winnerBanner.textContent = "";
+          return;
+        }
+        els.winnerBanner.className = "banner show";
+        if (info.type === "tie") {
+          els.winnerBanner.innerHTML = "Tie game<div class='sub'>Both teams finished on " + formatScore(info.score) + "</div>";
+        } else {
+          els.winnerBanner.innerHTML = escapeHtml(info.name) + " wins!<div class='sub'>" +
+            formatScore(info.score) + " to " + formatScore(info.other) + "</div>";
+        }
+      }
+
+      function escapeHtml(s) {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function yesNo(v) { return v ? "Yes" : "No"; }
+
+      function runningAfter(index) {
+        var t1 = 0;
+        var t2 = 0;
+        for (var i = 0; i <= index; i++) {
+          t1 += roundTotal(state.rounds[i].team1);
+          t2 += roundTotal(state.rounds[i].team2);
+        }
+        return { team1: t1, team2: t2 };
+      }
+
+      function renderHistory() {
+        if (!state.rounds.length) {
+          els.history.innerHTML = '<p class="history-empty">No rounds yet. Enter scores and tap Add round.</p>';
+          return;
+        }
+        var html = "";
+        for (var i = 0; i < state.rounds.length; i++) {
+          html += roundHtml(i);
+        }
+        els.history.innerHTML = html;
+        bindHistory();
+        if (editingIndex != null) startEdit(editingIndex, true);
+      }
+
+      function teamHistHtml(teamClass, name, entry, roundPts, running) {
+        return (
+          '<div class="hist-team ' + teamClass + '">' +
+            "<h3>" + escapeHtml(name) + "</h3>" +
+            "<dl>" +
+              "<dt>Card count</dt><dd>" + yesNo(entry.cardCount) + "</dd>" +
+              "<dt>Bonus</dt><dd>" + formatScore(entry.bonus) + "</dd>" +
+              "<dt>Count</dt><dd>" + formatScore(entry.count) + "</dd>" +
+              "<dt>Went out</dt><dd>" + yesNo(entry.wentOut) + "</dd>" +
+            "</dl>" +
+            '<div class="hist-sum"><span>Round</span><span>' + formatScore(roundPts) + "</span></div>" +
+            '<div class="hist-sum"><span>Total</span><span>' + formatScore(running) + "</span></div>" +
+          "</div>"
+        );
+      }
+
+      function roundHtml(index) {
+        var round = state.rounds[index];
+        var run = runningAfter(index);
+        var r1 = roundTotal(round.team1);
+        var r2 = roundTotal(round.team2);
+        return (
+          '<article class="round" data-index="' + index + '">' +
+            '<div class="round-head">' +
+              "<strong>Round " + (index + 1) + "</strong>" +
+              '<div class="round-actions">' +
+                '<button type="button" data-edit="' + index + '">Edit</button>' +
+                '<button type="button" data-delete="' + index + '">Delete</button>' +
+              "</div>" +
+            "</div>" +
+            '<div class="hist-view hist-grid">' +
+              teamHistHtml("t1", state.team1Name, round.team1, r1, run.team1) +
+              teamHistHtml("t2", state.team2Name, round.team2, r2, run.team2) +
+            "</div>" +
+            '<div class="edit-box">' +
+              '<div class="cols">' +
+                '<div class="team-col t1" data-edit-team="1"></div>' +
+                '<div class="team-col t2" data-edit-team="2"></div>' +
+              "</div>" +
+              '<div class="edit-actions">' +
+                '<button type="button" class="ghost" data-cancel="' + index + '">Cancel</button>' +
+                '<button type="button" class="secondary" data-save="' + index + '">Save</button>' +
+              "</div>" +
+            "</div>" +
+          "</article>"
+        );
+      }
+
+      function bindHistory() {
+        var edits = els.history.querySelectorAll("[data-edit]");
+        var dels = els.history.querySelectorAll("[data-delete]");
+        var i;
+        for (i = 0; i < edits.length; i++) {
+          edits[i].addEventListener("click", function (ev) {
+            startEdit(parseInt(ev.currentTarget.getAttribute("data-edit"), 10), false);
+          });
+        }
+        for (i = 0; i < dels.length; i++) {
+          dels[i].addEventListener("click", function (ev) {
+            deleteRound(parseInt(ev.currentTarget.getAttribute("data-delete"), 10));
+          });
+        }
+      }
+
+      function startEdit(index, keepMounted) {
+        if (index < 0 || index >= state.rounds.length) return;
+        editingIndex = index;
+        var article = els.history.querySelector('.round[data-index="' + index + '"]');
+        if (!article) return;
+        var others = els.history.querySelectorAll(".round.editing");
+        for (var i = 0; i < others.length; i++) others[i].classList.remove("editing");
+        article.classList.add("editing");
+        var t1 = article.querySelector('[data-edit-team="1"]');
+        var t2 = article.querySelector('[data-edit-team="2"]');
+        if (!keepMounted || !t1.firstChild) {
+          mountEntry(t1);
+          mountEntry(t2);
+          t1.querySelector(".col-title").textContent = state.team1Name;
+          t2.querySelector(".col-title").textContent = state.team2Name;
+          writeEntry(t1, state.rounds[index].team1);
+          writeEntry(t2, state.rounds[index].team2);
+        }
+        var cancel = article.querySelector("[data-cancel]");
+        var save = article.querySelector("[data-save]");
+        cancel.onclick = function () {
+          editingIndex = null;
+          renderHistory();
+        };
+        save.onclick = function () {
+          state.rounds[index] = {
+            team1: readEntry(t1),
+            team2: readEntry(t2)
+          };
+          editingIndex = null;
+          saveState();
+          renderAll();
+        };
+        article.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+
+      function deleteRound(index) {
+        if (index < 0 || index >= state.rounds.length) return;
+        if (!window.confirm("Delete round " + (index + 1) + "?")) return;
+        state.rounds.splice(index, 1);
+        editingIndex = null;
+        saveState();
+        renderAll();
+      }
+
+      function addRound() {
+        state.rounds.push({
+          team1: readEntry(els.entryTeam1),
+          team2: readEntry(els.entryTeam2)
+        });
+        clearEntry(els.entryTeam1);
+        clearEntry(els.entryTeam2);
+        saveState();
+        renderAll();
+      }
+
+      function newGame() {
+        if (!window.confirm("Start a new game? Round history will be cleared. Team names will be kept.")) return;
+        state.rounds = [];
+        editingIndex = null;
+        clearEntry(els.entryTeam1);
+        clearEntry(els.entryTeam2);
+        saveState();
+        renderAll();
+      }
+
+      function onNameChange() {
+        var n1 = els.team1Name.value.trim() || "Team 1";
+        var n2 = els.team2Name.value.trim() || "Team 2";
+        state.team1Name = n1.slice(0, 24);
+        state.team2Name = n2.slice(0, 24);
+        els.team1Name.value = state.team1Name;
+        els.team2Name.value = state.team2Name;
+        saveState();
+        renderAll();
+      }
+
+      function renderAll() {
+        els.team1Name.value = state.team1Name;
+        els.team2Name.value = state.team2Name;
+        renderScores();
+        renderBanner();
+        renderHistory();
+      }
+
+      mountEntry(els.entryTeam1);
+      mountEntry(els.entryTeam2);
+      els.addRoundBtn.addEventListener("click", addRound);
+      els.newGameBtn.addEventListener("click", newGame);
+      els.team1Name.addEventListener("change", onNameChange);
+      els.team2Name.addEventListener("change", onNameChange);
+      els.team1Name.addEventListener("blur", onNameChange);
+      els.team2Name.addEventListener("blur", onNameChange);
+      els.team1Name.addEventListener("input", function () {
+        state.team1Name = (els.team1Name.value.trim() || "Team 1").slice(0, 24);
+        saveState();
+        renderScores();
+      });
+      els.team2Name.addEventListener("input", function () {
+        state.team2Name = (els.team2Name.value.trim() || "Team 2").slice(0, 24);
+        saveState();
+        renderScores();
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
