@@ -111,23 +111,62 @@
     .score-card.t1 { border-top: 5px solid var(--team1); }
     .score-card.t2 { border-top: 5px solid var(--team2); }
 
+    .name-field {
+      display: block;
+      margin: 0 0 6px;
+    }
+
+    .edit-hint {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .name-row {
+      display: flex;
+      align-items: stretch;
+      gap: 4px;
+    }
+
     .name-input {
+      flex: 1 1 auto;
       width: 100%;
-      border: 0;
-      background: transparent;
+      min-width: 0;
+      border: 2px solid var(--line);
+      background: #fff;
       text-align: center;
       font-size: 16px;
       font-weight: 700;
       color: var(--ink);
-      padding: 8px 4px;
+      padding: 8px 6px;
       min-height: var(--tap);
-      border-radius: 8px;
+      border-radius: 10px;
     }
 
     .name-input:focus {
       outline: 2px solid var(--gold);
+      border-color: var(--gold);
       background: #fff;
     }
+
+    .name-edit-btn {
+      flex: 0 0 44px;
+      min-height: var(--tap);
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 1.15rem;
+      line-height: 1;
+      padding: 0;
+    }
+
+    .t1 .name-edit-btn { color: var(--team1); }
+    .t2 .name-edit-btn { color: var(--team2); }
 
     .total {
       font-size: clamp(1.8rem, 9vw, 2.6rem);
@@ -236,30 +275,6 @@
       letter-spacing: 0.03em;
     }
 
-    .num-row {
-      display: flex;
-      gap: 6px;
-      align-items: stretch;
-    }
-
-    .sign-btn {
-      flex: 0 0 48px;
-      min-height: var(--tap);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: #fff;
-      font-size: 1.4rem;
-      font-weight: 800;
-      color: var(--ink);
-      line-height: 1;
-    }
-
-    .sign-btn.neg {
-      background: #3d2b1f;
-      color: #fff;
-      border-color: #3d2b1f;
-    }
-
     input.num {
       width: 100%;
       min-width: 0;
@@ -274,7 +289,7 @@
       padding: 8px 6px;
     }
 
-    input.num:focus, .sign-btn:focus, button:focus, .check-row:focus-within {
+    input.num:focus, button:focus, .check-row:focus-within, .name-edit-btn:focus {
       outline: 2px solid var(--gold);
       outline-offset: 1px;
     }
@@ -321,6 +336,7 @@
       background: #fff;
       color: var(--danger);
       border: 2px solid var(--danger);
+      width: 100%;
     }
 
     button:active { transform: scale(0.98); }
@@ -419,6 +435,48 @@
       margin-top: 8px;
     }
 
+    .new-game-wrap {
+      margin: 4px 0 10px;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 40, 30, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 20;
+    }
+
+    .modal.show { display: flex; }
+
+    .modal-card {
+      width: min(100%, 360px);
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px 16px 16px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .modal-card p {
+      margin: 0 0 16px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .modal-actions button {
+      width: 100%;
+    }
+
     footer.note {
       color: rgba(246, 241, 231, 0.75);
       text-align: center;
@@ -438,12 +496,32 @@
 
     <section class="scores" aria-label="Cumulative scores">
       <div class="score-card t1">
-        <input id="team1Name" class="name-input" maxlength="24" aria-label="Team 1 name" value="Team 1">
+        <label class="name-field" for="team1Name">
+          <span class="edit-hint">Edit name</span>
+          <span class="name-row">
+            <input id="team1Name" class="name-input" maxlength="24" aria-label="Team 1 name" value="Team 1" autocomplete="off" enterkeyhint="done">
+            <button type="button" class="name-edit-btn" data-focus="team1Name" aria-label="Edit Team 1 name">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                <path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.04a1 1 0 0 0 0-1.41l-2.51-2.51a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 2-1.66z"/>
+              </svg>
+            </button>
+          </span>
+        </label>
         <div id="team1Total" class="total">0</div>
         <div id="team1Preview" class="preview"></div>
       </div>
       <div class="score-card t2">
-        <input id="team2Name" class="name-input" maxlength="24" aria-label="Team 2 name" value="Team 2">
+        <label class="name-field" for="team2Name">
+          <span class="edit-hint">Edit name</span>
+          <span class="name-row">
+            <input id="team2Name" class="name-input" maxlength="24" aria-label="Team 2 name" value="Team 2" autocomplete="off" enterkeyhint="done">
+            <button type="button" class="name-edit-btn" data-focus="team2Name" aria-label="Edit Team 2 name">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                <path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.04a1 1 0 0 0 0-1.41l-2.51-2.51a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 2-1.66z"/>
+              </svg>
+            </button>
+          </span>
+        </label>
         <div id="team2Total" class="total">0</div>
         <div id="team2Preview" class="preview"></div>
       </div>
@@ -457,7 +535,6 @@
       </div>
       <div class="actions">
         <button type="button" class="primary" id="addRoundBtn">Add round</button>
-        <button type="button" class="danger" id="newGameBtn">New Game</button>
       </div>
     </section>
 
@@ -466,7 +543,21 @@
       <div id="history"></div>
     </section>
 
+    <div class="new-game-wrap">
+      <button type="button" class="danger" id="newGameBtn">New Game</button>
+    </div>
+
     <footer class="note">Saved on this phone. No account needed.</footer>
+  </div>
+
+  <div id="newGameModal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="newGameTitle">
+      <p id="newGameTitle">Start a new game? This clears all rounds.</p>
+      <div class="modal-actions">
+        <button type="button" class="ghost" id="newGameCancelBtn">Cancel</button>
+        <button type="button" class="danger" id="newGameConfirmBtn">New Game</button>
+      </div>
+    </div>
   </div>
 
   <template id="teamEntryTpl">
@@ -477,14 +568,11 @@
     </label>
     <div class="field">
       <label>Bonus</label>
-      <input class="num" data-field="bonus" inputmode="numeric" pattern="-?[0-9]*" enterkeyhint="next" autocomplete="off" autocorrect="off" spellcheck="false">
+      <input class="num" data-field="bonus" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" autocomplete="off" autocorrect="off" spellcheck="false">
     </div>
     <div class="field">
       <label>Count</label>
-      <div class="num-row">
-        <button type="button" class="sign-btn" data-sign="count" aria-label="Toggle minus for count">±</button>
-        <input class="num" data-field="count" inputmode="text" pattern="-?[0-9]*" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false">
-      </div>
+      <input class="num" data-field="count" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Count, type a minus for negative points">
     </div>
     <label class="check-row">
       <input type="checkbox" data-field="wentOut">
@@ -514,6 +602,9 @@
         entryTeam2: document.getElementById("entryTeam2"),
         addRoundBtn: document.getElementById("addRoundBtn"),
         newGameBtn: document.getElementById("newGameBtn"),
+        newGameModal: document.getElementById("newGameModal"),
+        newGameCancelBtn: document.getElementById("newGameCancelBtn"),
+        newGameConfirmBtn: document.getElementById("newGameConfirmBtn"),
         history: document.getElementById("history"),
         winnerBanner: document.getElementById("winnerBanner"),
         tpl: document.getElementById("teamEntryTpl")
@@ -581,7 +672,7 @@
       }
 
       function parseWhole(raw) {
-        var s = String(raw == null ? "" : raw).trim();
+        var s = String(raw == null ? "" : raw).trim().replace(/[−–—]/g, "-");
         if (s === "" || s === "-" || s === "+") return 0;
         if (!/^[+-]?\d+$/.test(s)) return 0;
         var n = parseInt(s, 10);
@@ -589,7 +680,7 @@
       }
 
       function sanitizeNumericInput(value, allowMinus) {
-        var s = String(value == null ? "" : value);
+        var s = String(value == null ? "" : value).replace(/[−–—]/g, "-");
         var minus = allowMinus && s.charAt(0) === "-";
         var digits = s.replace(/[^\d]/g, "");
         if (minus && digits === "") return "-";
@@ -625,7 +716,6 @@
         root.querySelector('[data-field="bonus"]').value = entry.bonus ? String(entry.bonus) : "";
         root.querySelector('[data-field="count"]').value = entry.count ? String(entry.count) : "";
         root.querySelector('[data-field="wentOut"]').checked = !!entry.wentOut;
-        syncSignButton(root);
         updateRoundTotal(root);
       }
 
@@ -645,39 +735,14 @@
           inputs[i].addEventListener("input", function () { onEntryChange(root); });
           inputs[i].addEventListener("change", function () { onEntryChange(root); });
         }
-        var sign = root.querySelector("[data-sign='count']");
-        sign.addEventListener("click", function () {
-          var field = root.querySelector('[data-field="count"]');
-          var current = field.value.trim();
-          if (current.charAt(0) === "-") {
-            field.value = current.slice(1);
-          } else if (current === "") {
-            field.value = "-";
-          } else {
-            field.value = "-" + current;
-          }
-          syncSignButton(root);
-          onEntryChange(root);
-          field.focus();
-        });
         var nums = root.querySelectorAll("input.num");
         for (var j = 0; j < nums.length; j++) {
           nums[j].addEventListener("input", function (ev) {
             var allowMinus = ev.target.getAttribute("data-field") === "count" || ev.target.getAttribute("data-field") === "bonus";
             var cleaned = sanitizeNumericInput(ev.target.value, allowMinus);
             if (ev.target.value !== cleaned) ev.target.value = cleaned;
-            syncSignButton(root);
           });
         }
-      }
-
-      function syncSignButton(root) {
-        var field = root.querySelector('[data-field="count"]');
-        var btn = root.querySelector("[data-sign='count']");
-        if (!field || !btn) return;
-        var neg = field.value.trim().charAt(0) === "-";
-        btn.classList.toggle("neg", neg);
-        btn.setAttribute("aria-pressed", neg ? "true" : "false");
       }
 
       function updateRoundTotal(root) {
@@ -903,13 +968,24 @@
         renderAll();
       }
 
+      function openNewGameModal() {
+        els.newGameModal.hidden = false;
+        els.newGameModal.classList.add("show");
+        els.newGameCancelBtn.focus();
+      }
+
+      function closeNewGameModal() {
+        els.newGameModal.classList.remove("show");
+        els.newGameModal.hidden = true;
+      }
+
       function newGame() {
-        if (!window.confirm("Start a new game? Round history will be cleared. Team names will be kept.")) return;
         state.rounds = [];
         editingIndex = null;
         clearEntry(els.entryTeam1);
         clearEntry(els.entryTeam2);
         saveState();
+        closeNewGameModal();
         renderAll();
       }
 
@@ -935,7 +1011,12 @@
       mountEntry(els.entryTeam1);
       mountEntry(els.entryTeam2);
       els.addRoundBtn.addEventListener("click", addRound);
-      els.newGameBtn.addEventListener("click", newGame);
+      els.newGameBtn.addEventListener("click", openNewGameModal);
+      els.newGameCancelBtn.addEventListener("click", closeNewGameModal);
+      els.newGameConfirmBtn.addEventListener("click", newGame);
+      els.newGameModal.addEventListener("click", function (ev) {
+        if (ev.target === els.newGameModal) closeNewGameModal();
+      });
       els.team1Name.addEventListener("change", onNameChange);
       els.team2Name.addEventListener("change", onNameChange);
       els.team1Name.addEventListener("blur", onNameChange);
@@ -950,6 +1031,15 @@
         saveState();
         renderScores();
       });
+      var nameButtons = document.querySelectorAll(".name-edit-btn");
+      for (var n = 0; n < nameButtons.length; n++) {
+        nameButtons[n].addEventListener("click", function (ev) {
+          var id = ev.currentTarget.getAttribute("data-focus");
+          var input = document.getElementById(id);
+          input.focus();
+          input.select();
+        });
+      }
 
       renderAll();
     })();
